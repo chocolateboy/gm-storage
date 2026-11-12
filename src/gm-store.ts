@@ -41,7 +41,7 @@ class GMStore<K extends string = string, V extends JSONValue = JSONValue> extend
     }
 }
 
-interface GMStore<K, V extends JSONValue = JSONValue> {
+interface GMStore<K extends string = string, V extends JSONValue = JSONValue> {
     [Symbol.iterator]: GMStore<K, V>['entries'];
 }
 
