@@ -1,4 +1,4 @@
-import { BaseGMStore, type JSONValue } from './base-gm-store.js'
+import { BaseGMStore, type Filter, type JSONValue } from './base-gm-store.js'
 
 const NOT_FOUND = Symbol()
 
@@ -7,6 +7,24 @@ class GMStore<K extends string = string, V extends JSONValue = JSONValue> extend
         Object.assign(this.prototype, {
             [Symbol.iterator]: this.prototype.entries,
         })
+    }
+
+    public override clear(): void
+    public override clear(filter: Filter<K>): void
+    public override clear(filter?: Filter<K>): void {
+        if (!filter) {
+            return super.clear()
+        }
+
+        const keys = GM_listValues()
+
+        for (let i = 0; i < keys.length; ++i) {
+            const key = keys[i] as K
+
+            if (filter(key)) {
+                GM_deleteValue(key)
+            }
+        }
     }
 
     public *entries(): MapIterator<[K, V]> {

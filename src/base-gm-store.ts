@@ -1,6 +1,11 @@
-export interface Options {
-    strict?: boolean;
-}
+export type Callback<Store extends BaseGMStore<K, V>, K, V extends JSONValue, This> = (
+    this: This,
+    value: V,
+    key: K,
+    store: Store
+) => void;
+
+export type Filter<K> = (key: K) => boolean;
 
 export type JSONValue =
     | null
@@ -10,12 +15,9 @@ export type JSONValue =
     | JSONValue[]
     | { [key: string]: JSONValue };
 
-export type Callback<Store extends BaseGMStore<K, V>, K, V extends JSONValue, This> = (
-    this: This,
-    value: V,
-    key: K,
-    store: Store
-) => void;
+export interface Options {
+    strict?: boolean;
+}
 
 // these are defined as globals in @types/tampermonkey
 const GM_API_KEYS = ['GM_deleteValue', 'GM_getValue', 'GM_listValues', 'GM_setValue'] as const

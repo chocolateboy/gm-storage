@@ -1,5 +1,6 @@
 export type {
     Callback,
+    Filter,
     JSONValue,
     Options,
     Options as GMStoreOptions,
@@ -8,7 +9,7 @@ export type {
 export {
     GMStore,
     GMStore as default,
-    GMStore as GMStorage
+    GMStore as GMStorage,
 } from './gm-store.js'
 
 export {

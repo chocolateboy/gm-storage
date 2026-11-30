@@ -1,3 +1,25 @@
+## 5.3.0 - TBD
+
+### Features
+
+- `clear` takes an optional filter:
+
+    **before**:
+
+    ```javascript
+    for (const key of store.keys()) {
+        if (!key.startsWith('config:')) {
+            store.remove(key)
+        }
+    }
+    ```
+
+    **after**:
+
+    ```javascript
+    store.clear(key => !key.startsWith('config:'))
+    ```
+
 ## 5.2.0 - 2026-11-09
 
 ### Fixes

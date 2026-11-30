@@ -46,6 +46,23 @@ test('clear', t => {
     for (const key of KEYS) {
         t.false(store.has(key))
     }
+
+    store.set('config:test', 42)
+
+    for (let i = 0; i < KEYS.length; ++i) {
+        store.set(KEYS[i], i + 1)
+    }
+
+    t.is(store.size, FULL + 1)
+
+    store.clear(key => !key.startsWith('config:'))
+
+    for (const key of KEYS) {
+        t.false(store.has(key))
+    }
+
+    t.is(store.get('config:test'), 42)
+    t.is(store.size, 1)
 })
 
 test('delete', t => {

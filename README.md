@@ -125,6 +125,15 @@ The following types are exported and referenced in the descriptions below:
 <details>
 
 ```typescript
+type Callback<Store extends Map<K, V>, K, V extends JSONValue, This> = (
+    this: This,
+    value: V,
+    key: K,
+    store: Store
+) => void;
+
+type Filter<K> = (key: K) => boolean;
+
 type JSONValue =
     | null
     | boolean
@@ -133,14 +142,7 @@ type JSONValue =
     | JSONValue[]
     | { [key: string]: JSONValue };
 
-type Callback<Store extends Map<K, V>, K, V extends JSONValue, This> = (
-    this: This,
-    value: V,
-    key: K,
-    store: Store
-) => void;
-
-type Key<K> {
+interface Key<K> {
     parse: (value: string) => K;
     stringify: (key: K) => string;
 }
@@ -218,7 +220,9 @@ required by unused storage methods need not be granted.
 
 #### clear
 
-- **Type**: `clear(): void`
+- **Type**:
+  - `clear(): void`
+  - `clear(filter: Filter<K>): void`
 - **Requires**: `GM_deleteValue`, `GM_listValues`
 
 ```javascript
@@ -229,7 +233,24 @@ store.clear()
 store.size    // 0
 ```
 
-Remove all entries from the store.
+Remove all/selected entries from the store. Optionally takes a predicate to
+restrict the entries to remove:
+
+```javascript
+const store = new GMStore()
+
+store.set('config:frobnicate', true)
+
+store.size // 1
+
+for (const id of ['john', 'paul', 'george', 'ringo']) {
+    store.set(id, true)
+}
+
+store.size // 5
+store.clear(key => !key.startsWith('config:'))
+store.size // 1
+```
 
 #### delete
 

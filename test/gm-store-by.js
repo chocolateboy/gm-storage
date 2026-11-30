@@ -52,6 +52,23 @@ test('clear', t => {
     for (const key of KEYS) {
         t.false(store.has(key))
     }
+
+    store.set({ type: 'config' }, { foo: 'bar', baz: 42 })
+
+    for (let i = 0; i < KEYS.length; ++i) {
+        store.set(KEYS[i], i + 1)
+    }
+
+    t.is(store.size, FULL + 1)
+
+    store.clear(key => key.type !== 'config')
+
+    for (const key of KEYS) {
+        t.false(store.has(key))
+    }
+
+    t.deepEqual(store.get({ type: 'config' }), { foo: 'bar', baz: 42 })
+    t.is(store.size, 1)
 })
 
 test('delete', t => {

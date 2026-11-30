@@ -3,17 +3,18 @@ import { GMStore } from './gm-store.js'
 import {
     checkFunction,
     BaseGMStore,
+    type Filter,
     type JSONValue,
-    type Options
+    type Options,
 } from './base-gm-store.js'
+
+export interface GMStoreByOptions<K> extends Options {
+    key: Key<K>;
+}
 
 export interface Key<K> {
     parse: (key: string) => K;
     stringify: (key: K) => string;
-}
-
-export interface GMStoreByOptions<K> extends Options {
-    key: Key<K>;
 }
 
 const HOOKS = ['parse', 'stringify'] as const
@@ -42,6 +43,24 @@ class GMStoreBy<K, V extends JSONValue = JSONValue> extends BaseGMStore<K, V> {
         this.#store = new GMStore({ strict: false })
         this.#parse = key.parse
         this.#stringify = key.stringify
+    }
+
+    public override clear(): void
+    public override clear(filter: Filter<K>): void
+    public override clear(filter?: Filter<K>): void {
+        if (!filter) {
+            return super.clear()
+        }
+
+        const keys = GM_listValues()
+
+        for (let i = 0; i < keys.length; ++i) {
+            const key = keys[i]
+
+            if (filter(this.#parse(key))) {
+                GM_deleteValue(key)
+            }
+        }
     }
 
     public *entries(): MapIterator<[K, V]> {
